@@ -146,6 +146,19 @@ class DefaultsExportTests: XCTestCase {
     }
 }
 
+class JSONDefaultSerializationTests: XCTestCase {
+
+    func testStructuredValueSerializationSortsKeys() {
+        let key = "JSONDefaultSerializationTests-\(UUID().uuidString)"
+        defer { UserDefaults.standard.removeObject(forKey: key) }
+        let jsonDefault = JSONDefault<[String: Int]>(key: key)
+
+        jsonDefault.typedValue = ["z": 1, "a": 2, "m": 3, "b": 4]
+
+        XCTAssertEqual(UserDefaults.standard.string(forKey: key), "{\"a\":2,\"b\":4,\"m\":3,\"z\":1}")
+    }
+}
+
 class StackBadgeGeometryTests: XCTestCase {
 
     private let laptopFrame = CGRect(x: 0, y: 0, width: 2336, height: 1510)
