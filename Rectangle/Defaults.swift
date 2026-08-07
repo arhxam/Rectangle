@@ -497,10 +497,10 @@ class JSONDefault<T: Codable>: StringDefault {
 
     private func encodedString(_ obj: T?) -> String? {
         let encoder = JSONEncoder()
-        encoder.outputFormatting = .sortedKeys
 
         let jsonData: Data?
         if let snapAreas = obj as? [Directional: SnapAreaConfig] {
+            encoder.outputFormatting = .sortedKeys
             jsonData = try? encoder.encode(SortedSnapAreaConfigs(snapAreas: snapAreas))
         } else {
             jsonData = try? encoder.encode(obj)
@@ -510,6 +510,7 @@ class JSONDefault<T: Codable>: StringDefault {
     }
 
     override func toCodable() -> CodableDefault {
+        guard typedValue is [Directional: SnapAreaConfig] else { return super.toCodable() }
         return CodableDefault(string: encodedString(typedValue))
     }
 }
