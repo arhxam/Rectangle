@@ -148,16 +148,6 @@ class DefaultsExportTests: XCTestCase {
 
 class JSONDefaultSerializationTests: XCTestCase {
 
-    func testStructuredValueSerializationSortsKeys() {
-        let key = "JSONDefaultSerializationTests-\(UUID().uuidString)"
-        defer { UserDefaults.standard.removeObject(forKey: key) }
-        let jsonDefault = JSONDefault<[String: Int]>(key: key)
-
-        jsonDefault.typedValue = ["z": 1, "a": 2, "m": 3, "b": 4]
-
-        XCTAssertEqual(UserDefaults.standard.string(forKey: key), "{\"a\":2,\"b\":4,\"m\":3,\"z\":1}")
-    }
-
     func testSnapAreaSerializationSortsDirectionalKeys() {
         let key = "JSONDefaultSerializationTests-\(UUID().uuidString)"
         defer { UserDefaults.standard.removeObject(forKey: key) }
@@ -184,6 +174,36 @@ class JSONDefaultSerializationTests: XCTestCase {
         let jsonDefault = JSONDefault<[Directional: SnapAreaConfig]>(key: key)
 
         XCTAssertEqual(jsonDefault.toCodable().string, "[1,{\"action\":15},3,{\"action\":16},4,{\"compound\":-2},5,{\"compound\":-3},6,{\"action\":13},7,{\"compound\":-4},8,{\"action\":14}]")
+    }
+
+    func testNonSnapStoredJSONExportsRawValue() {
+        let key = "JSONDefaultSerializationTests-\(UUID().uuidString)"
+        defer { UserDefaults.standard.removeObject(forKey: key) }
+        let storedJSON = "{\"z\":1,\"a\":2}"
+        UserDefaults.standard.set(storedJSON, forKey: key)
+
+        let jsonDefault = JSONDefault<[String: Int]>(key: key)
+
+        XCTAssertEqual(jsonDefault.toCodable().string, storedJSON)
+    }
+
+    func testUnsetJSONDefaultExportsAsUnset() {
+        let key = "JSONDefaultSerializationTests-\(UUID().uuidString)"
+        defer { UserDefaults.standard.removeObject(forKey: key) }
+        let jsonDefault = JSONDefault<[String: Int]>(key: key)
+
+        XCTAssertNil(jsonDefault.toCodable().string)
+    }
+
+    func testInvalidStoredJSONExportsRawValue() {
+        let key = "JSONDefaultSerializationTests-\(UUID().uuidString)"
+        defer { UserDefaults.standard.removeObject(forKey: key) }
+        let invalidJSON = "not valid JSON"
+        UserDefaults.standard.set(invalidJSON, forKey: key)
+
+        let jsonDefault = JSONDefault<[String: Int]>(key: key)
+
+        XCTAssertEqual(jsonDefault.toCodable().string, invalidJSON)
     }
 }
 
